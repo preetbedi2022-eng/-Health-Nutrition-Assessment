@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health & Nutrition Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #5c7a5a;
+    --sage-light: #8aa888;
+    --cream: #faf6f0;
+    --warm: #f2ebe0;
+    --terra: #c4714a;
+    --terra-light: #e8a082;
+    --dark: #1e2a1e;
+    --text: #3a4a3a;
+    --gold: #c9a84c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 10% 20%, rgba(92,122,90,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(196,113,74,0.06) 0%, transparent 50%);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── INTRO ── */
+  #intro {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  .leaf-icon {
+    font-size: 52px;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .intro-tag {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  .intro-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(34px, 7vw, 56px);
+    font-weight: 900;
+    color: var(--dark);
+    line-height: 1.15;
+    margin-bottom: 20px;
+    max-width: 560px;
+  }
+
+  .intro-title span { color: var(--terra); }
+
+  .intro-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #5a6a5a;
+    max-width: 440px;
+    margin-bottom: 36px;
+  }
+
+  .name-section {
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 28px;
+  }
+
+  .name-section label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .name-section input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid rgba(92,122,90,0.25);
+    border-radius: 12px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .name-section input:focus { border-color: var(--sage); }
+
+  .email-section {
+    width: 100%;
+    max-width: 380px;
+    margin-bottom: 32px;
+  }
+
+  .email-section label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .email-section input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid rgba(92,122,90,0.25);
+    border-radius: 12px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-section input:focus { border-color: var(--sage); }
+
+  .btn-primary {
+    background: var(--dark);
+    color: var(--cream);
+    border: none;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary:hover {
+    background: var(--sage);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(92,122,90,0.3);
+  }
+
+  .disclaimer {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #9aaa9a;
+    max-width: 340px;
+  }
+
+  /* ── QUIZ ── */
+  #quiz {
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .quiz-header {
+    background: var(--dark);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .quiz-logo {
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .quiz-logo span { color: var(--terra-light); }
+
+  .progress-wrap {
+    flex: 1;
+    margin: 0 24px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sage-light), var(--gold));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  .quiz-body {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .section-tag {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--terra);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(196,113,74,0.2);
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(92,122,90,0.1);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+    opacity: 0;
+    transform: translateY(18px);
+    animation: slideIn 0.4s forwards;
+  }
+
+  @keyframes slideIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-number {
+    font-size: 11px;
+    color: var(--sage);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--dark);
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+
+  .question-sub {
+    font-size: 13px;
+    color: #8a9a8a;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    padding: 13px 16px;
+    border: 2px solid rgba(92,122,90,0.15);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--cream);
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    text-align: left;
+  }
+
+  .option:hover {
+    border-color: var(--sage);
+    background: rgba(92,122,90,0.05);
+  }
+
+  .option.selected {
+    border-color: var(--sage);
+    background: rgba(92,122,90,0.1);
+    color: var(--dark);
+    font-weight: 500;
+  }
+
+  .option-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(92,122,90,0.3);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .option.selected .option-dot {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .option.selected .option-dot::after {
+    content: '✓';
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Multi checkbox */
+  .option-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid rgba(92,122,90,0.3);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .option.selected .option-check {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .option.selected .option-check::after {
+    content: '✓';
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Scale */
+  .scale-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .scale-btn {
+    flex: 1;
+    min-width: 40px;
+    padding: 12px 8px;
+    border: 2px solid rgba(92,122,90,0.15);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .scale-btn:hover { border-color: var(--sage); }
+
+  .scale-btn.selected {
+    background: var(--terra);
+    border-color: var(--terra);
+    color: white;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #9aaa9a;
+    letter-spacing: 0.5px;
+  }
+
+  /* Textarea */
+  .open-input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid rgba(92,122,90,0.2);
+    border-radius: 12px;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .open-input:focus { border-color: var(--sage); }
+
+  /* Nav */
+  .quiz-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    justify-content: flex-end;
+  }
+
+  .btn-back {
+    background: transparent;
+    color: var(--sage);
+    border: 2px solid rgba(92,122,90,0.3);
+    padding: 13px 28px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { border-color: var(--sage); background: rgba(92,122,90,0.05); }
+
+  .btn-next {
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 13px 32px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-next:hover { background: var(--sage); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── RESULT ── */
+  #result {
+    min-height: 100vh;
+    padding: 60px 24px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(92,122,90,0.1);
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-size: 12px;
+    color: var(--sage);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 44px);
+    color: var(--dark);
+    font-weight: 900;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+
+  .result-title span { color: var(--terra); }
+
+  .result-subtitle {
+    font-size: 15px;
+    color: #6a7a6a;
+    line-height: 1.7;
+    margin-bottom: 36px;
+    max-width: 480px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .summary-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid rgba(92,122,90,0.12);
+  }
+
+  .summary-emoji { font-size: 26px; margin-bottom: 8px; }
+
+  .summary-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #9aaa9a;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .summary-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--dark);
+    font-weight: 700;
+  }
+
+  .alert-box {
+    background: linear-gradient(135deg, rgba(196,113,74,0.08), rgba(201,168,76,0.08));
+    border: 1px solid rgba(196,113,74,0.2);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 28px;
+  }
+
+  .alert-box h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--terra);
+    margin-bottom: 12px;
+  }
+
+  .alert-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .alert-list li {
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .alert-list li::before {
+    content: '⚠';
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .send-section {
+    background: var(--dark);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+  }
+
+  .send-section h3 {
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  .send-section p {
+    color: rgba(255,255,255,0.55);
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #25D366;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .whatsapp-btn:hover { background: #1db954; transform: translateY(-2px); }
+
+  .email-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--cream);
+    padding: 13px 28px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    border: 2px solid rgba(255,255,255,0.2);
+    transition: all 0.2s;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .email-btn:hover { border-color: rgba(255,255,255,0.5); }
+
+  .copy-btn {
+    background: transparent;
+    color: rgba(255,255,255,0.4);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 10px;
+    text-decoration: underline;
+  }
+
+  .copy-btn:hover { color: rgba(255,255,255,0.7); }
+
+  .copied-msg {
+    color: var(--gold);
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro" class="page active">
+  <div class="leaf-icon">🌿</div>
+  <p class="intro-tag">Health & Nutrition Assessment</p>
+  <h1 class="intro-title">Discover Your <span>Body's Story</span></h1>
+  <p class="intro-desc">Answer 20 honest questions about your lifestyle, habits, and symptoms. Get a personalised report your nutrition coach will use to build your custom plan.</p>
+  <div class="name-section">
+    <label>Your Name</label>
+    <input type="text" id="userName" placeholder="e.g. Priya Sharma" />
+  </div>
+  <div class="email-section">
+    <label>Your Email / WhatsApp</label>
+    <input type="text" id="userContact" placeholder="email or +91 phone number" />
+  </div>
+  <button class="btn-primary" onclick="startQuiz()">Begin Assessment →</button>
+  <p class="disclaimer">Your answers are private and shared only with your nutrition coach.</p>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="page">
+  <div class="quiz-header">
+    <div class="quiz-logo">Nutri<span>Check</span></div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 / 20</div>
+    </div>
+  </div>
+  <div class="quiz-body" id="quizBody"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="page">
+  <div class="result-badge">✦ Assessment Complete</div>
+  <h2 class="result-title">Your Report is <span>Ready</span></h2>
+  <p class="result-subtitle" id="resultIntro"></p>
+  <div class="summary-grid" id="summaryGrid"></div>
+  <div class="alert-box" id="alertBox"></div>
+  <div class="send-section">
+    <h3>Send to Your Coach</h3>
+    <p>Your coach will review this and reach out within 24 hours with your personalised nutrition plan.</p>
+    <a class="whatsapp-btn" id="waBtn" href="#" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Send via WhatsApp
+    </a>
+    <a class="email-btn" id="emailBtn" href="#">
+      📧 Send via Email
+    </a>
+    <button class="copy-btn" onclick="copyReport()">Copy report to clipboard</button>
+    <div class="copied-msg" id="copiedMsg">✓ Copied to clipboard!</div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+  { tag: "Section 1 — Basic Info", questions: [
+    { id: 'q1', type: 'options', text: 'What is your primary health goal right now?', sub: 'Choose what matters most to you', options: ['Lose weight / reduce body fat', 'Build muscle / tone up', 'Improve energy & reduce fatigue', 'Manage a health condition (diabetes, PCOD, thyroid…)', 'Improve digestion & gut health', 'Just eat healthier overall'] },
+    { id: 'q2', type: 'options', text: 'How would you describe your current energy levels through the day?', sub: 'Be honest — this is key to understanding your metabolism', options: ['⚡ Strong all day, rarely crash', '😴 Good in morning, crash after lunch', '🌀 Inconsistent — unpredictable highs and lows', '🪫 Consistently low, tired most of the time', '☕ Only function well with caffeine'] },
+    { id: 'q3', type: 'options', text: 'How many proper meals do you eat per day?', options: ['1 meal', '2 meals', '3 meals', '4+ meals / frequent small meals', 'I skip meals often and snack randomly'] },
+    { id: 'q4', type: 'options', text: 'How much water do you drink daily?', options: ['Less than 1 litre', '1–2 litres', '2–3 litres', '3+ litres', 'I don\'t track — I rarely feel thirsty'] },
+  ]},
+  { tag: "Section 2 — Symptoms & Red Flags", questions: [
+    { id: 'q5', type: 'multi', text: 'Which of these symptoms do you experience regularly?', sub: 'Select ALL that apply — even if you think they\'re "normal"', options: ['Bloating or gas after meals', 'Constipation or irregular bowel movements', 'Frequent headaches', 'Feeling puffy or swollen (face, hands, legs)', 'Sugar or junk food cravings', 'Mood swings / irritability', 'Brain fog / poor concentration', 'Hair fall or brittle nails', 'Skin breakouts or dullness', 'None of the above'] },
+    { id: 'q6', type: 'scale', text: 'How often do you feel bloated or uncomfortable after eating?', sub: '1 = Never, 5 = Almost every meal' },
+    { id: 'q7', type: 'options', text: 'How would you describe your digestion?', options: ['Regular and comfortable', 'Occasional discomfort but manageable', 'Often sluggish — feel heavy after meals', 'Frequent bloating, gas or acidity', 'Very unpredictable — varies wildly'] },
+    { id: 'q8', type: 'options', text: 'How often do you experience cravings for sugar, carbs or junk food?', options: ['Rarely or never', 'Once or twice a week', 'Almost daily', 'Multiple times a day — it\'s hard to resist', 'Only at certain times (period, stress, evenings)'] },
+  ]},
+  { tag: "Section 3 — Lifestyle & Habits", questions: [
+    { id: 'q9', type: 'options', text: 'How would you describe your sleep quality?', options: ['Deep, restful — wake up refreshed', 'Usually fine but sometimes off', 'Light sleeper, wake up frequently', 'Trouble falling asleep (racing mind)', 'Wake up tired even after 7-8 hours'] },
+    { id: 'q10', type: 'options', text: 'How would you describe your current st
